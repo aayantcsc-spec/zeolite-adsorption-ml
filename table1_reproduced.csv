@@ -1,0 +1,7 @@
+Model,R2_mean,R2_std,MAE
+"Random Forest (baseline, untuned, raw features only)",0.1901,0.2562,22.8318
+"Random Forest (GridSearchCV-tuned: {'max_depth': 4, 'min_samples_leaf': 5, 'n_estimators': 200})",0.2478,0.2379,21.9779
+Gradient Boosting (regularized),0.0359,0.2944,24.2175
+XGBoost (regularized),0.1039,0.29,23.9092
+"Support Vector Regression (RBF, C=10)",0.2791,0.2202,20.6803
+"Published benchmark (Li et al. 2023, manifold learning)",0.765,,12.3144

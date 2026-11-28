@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI-Assisted Zeolite Adsorption Analysis</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#1a2233;
+    --paper:#f7f5f0;
+    --line:#d8d3c5;
+    --accent:#2f5496;
+    --accent2:#c0504d;
+    --accent3:#70ad47;
+    --muted:#6b6a63;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Georgia","Times New Roman",serif;
+    line-height:1.5;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:40px 24px 80px;}
+  header{border-bottom:3px double var(--ink);padding-bottom:18px;margin-bottom:36px;}
+  header .eyebrow{
+    font-family:"Courier New",monospace;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    font-size:.72rem;
+    color:var(--muted);
+  }
+  h1{font-size:1.9rem;margin:.3rem 0 .2rem;font-weight:700;}
+  .subtitle{color:var(--muted);font-size:1rem;margin:0;}
+  .source-note{
+    font-family:"Courier New",monospace;
+    font-size:.78rem;
+    color:var(--muted);
+    margin-top:10px;
+  }
+  section{margin-bottom:56px;opacity:0;transform:translateY(14px);
+    animation:rise .7s ease forwards;}
+  section:nth-of-type(1){animation-delay:.05s;}
+  section:nth-of-type(2){animation-delay:.2s;}
+  section:nth-of-type(3){animation-delay:.35s;}
+  section:nth-of-type(4){animation-delay:.5s;}
+  section:nth-of-type(5){animation-delay:.65s;}
+  @keyframes rise{to{opacity:1;transform:translateY(0);}}
+
+  h2{
+    font-size:1.15rem;
+    border-left:4px solid var(--accent);
+    padding-left:12px;
+    margin-bottom:6px;
+  }
+  .caption{color:var(--muted);font-size:.92rem;margin:6px 0 18px;max-width:640px;}
+  .card{
+    background:#fffdf9;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:22px 22px 10px;
+    box-shadow:0 1px 0 var(--line);
+  }
+  .chart-box{position:relative;height:340px;}
+  .metrics{
+    display:flex;gap:28px;flex-wrap:wrap;
+    margin:14px 0 22px;
+  }
+  .metric{
+    font-family:"Courier New",monospace;
+    border:1px solid var(--line);
+    padding:10px 16px;
+    border-radius:4px;
+    background:#fffdf9;
+  }
+  .metric .val{font-size:1.4rem;font-weight:700;color:var(--accent);display:block;}
+  .metric.warn .val{color:var(--accent2);}
+  .flag{
+    display:inline-block;
+    font-family:"Courier New",monospace;
+    font-size:.72rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:3px 9px;
+    border-radius:3px;
+    margin-left:8px;
+    vertical-align:middle;
+  }
+  .flag.real{background:#e4ecf7;color:var(--accent);}
+  .flag.caution{background:#f8e9e8;color:var(--accent2);}
+  footer{
+    border-top:1px solid var(--line);
+    margin-top:60px;padding-top:18px;
+    font-size:.85rem;color:var(--muted);
+  }
+  .toggle-row{margin-bottom:10px;}
+  button.toggle{
+    font-family:"Courier New",monospace;
+    font-size:.78rem;
+    background:none;
+    border:1px solid var(--ink);
+    color:var(--ink);
+    padding:5px 12px;
+    border-radius:3px;
+    cursor:pointer;
+    margin-right:8px;
+  }
+  button.toggle.active{background:var(--ink);color:var(--paper);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Undergraduate Research &middot; Inorganic Chemistry + AI</div>
+    <h1>AI-Assisted Prediction of Heavy Metal Adsorption in Zeolites</h1>
+    <p class="subtitle">Interactive results dashboard &mdash; built from real published experimental data</p>
+    <div class="source-note">Sources: Buzukashvili et al., 2024 (CFAZ, measured qe) &middot; Hussein &amp; Alhadethi, 2025 (Langmuir Qsat, 4 zeolite types)</div>
+  </header>
+
+  <section>
+    <h2>1. Measured Adsorption Capacity by Metal &amp; System <span class="flag real">real measured data</span></h2>
+    <p class="caption">CFAZ zeolite. Single-ion systems show each metal alone; mixed-ion systems show what happens when all four compete for the same adsorption sites. Watch what happens to Zn and Ni.</p>
+    <div class="card">
+      <div class="toggle-row">
+        <button class="toggle active" data-system="all">All systems</button>
+        <button class="toggle" data-system="Single">Single-ion only</button>
+        <button class="toggle" data-system="Mixed_LowDosage">Mixed, low dosage</button>
+        <button class="toggle" data-system="Mixed_HighDosage">Mixed, high dosage</button>
+      </div>
+      <div class="chart-box"><canvas id="metalChart"></canvas></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. LOOCV Model Performance <span class="flag caution">preliminary, n=12</span></h2>
+    <p class="caption">Each point was predicted using a model trained on the other 11 samples. Points on the dashed line would be perfect predictions &mdash; the scatter shows real model limitations, not a hidden bug.</p>
+    <div class="metrics">
+      <div class="metric"><span class="val">94.3 mg/g</span>Random Forest MAE</div>
+      <div class="metric"><span class="val">0.336</span>Random Forest R&sup2;</div>
+      <div class="metric warn"><span class="val">n = 12</span>sample size</div>
+    </div>
+    <div class="card">
+      <div class="chart-box"><canvas id="scatterChart"></canvas></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Feature Importance <span class="flag real">from trained model</span></h2>
+    <p class="caption">What the Random Forest model actually leaned on to make predictions. Ionic radius dominating matches known heavy-metal selectivity chemistry &mdash; larger, softer cations like Pb&sup2;&spades; bind zeolite frameworks more strongly.</p>
+    <div class="card">
+      <div class="chart-box"><canvas id="importanceChart"></canvas></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Zeolite Type Comparison &mdash; Pb Only <span class="flag caution">Langmuir-fitted, separate analysis</span></h2>
+    <p class="caption">Hussein &amp; Alhadethi (2025). These are Langmuir-extrapolated theoretical maximum capacities, not directly measured points &mdash; kept separate from the ML model above for that reason.</p>
+    <div class="card">
+      <div class="chart-box"><canvas id="zeoliteChart"></canvas></div>
+    </div>
+  </section>
+
+  <footer>
+    Built for a college research project. All data traceable to the two cited papers.
+    Model code available separately as a Python script (train_model_v3_graphs.py).
+    Figure interactivity: hover any bar or point for exact values.
+  </footer>
+
+</div>
+
+<script>
+const inkColors = {accent:'#2f5496', accent2:'#c0504d', accent3:'#70ad47', gray:'#a5a5a5'};
+
+// ---------- Real data ----------
+const metalData = [
+  {metal:"Pb", system:"Single", val:493},
+  {metal:"Cu", system:"Single", val:248},
+  {metal:"Zn", system:"Single", val:177},
+  {metal:"Ni", system:"Single", val:130},
+  {metal:"Pb", system:"Mixed_LowDosage", val:276},
+  {metal:"Cu", system:"Mixed_LowDosage", val:94},
+  {metal:"Zn", system:"Mixed_LowDosage", val:0},
+  {metal:"Ni", system:"Mixed_LowDosage", val:0},
+  {metal:"Pb", system:"Mixed_HighDosage", val:300},
+  {metal:"Cu", system:"Mixed_HighDosage", val:296},
+  {metal:"Zn", system:"Mixed_HighDosage", val:228},
+  {metal:"Ni", system:"Mixed_HighDosage", val:0},
+];
+const metals = ["Pb","Cu","Zn","Ni"];
+const systems = ["Single","Mixed_LowDosage","Mixed_HighDosage"];
+const systemLabels = {Single:"Single-ion", Mixed_LowDosage:"Mixed (low dosage)", Mixed_HighDosage:"Mixed (high dosage)"};
+const systemColors = {Single: inkColors.accent, Mixed_LowDosage: '#ed7d31', Mixed_HighDosage: inkColors.gray};
+
+function buildMetalDatasets(filter){
+  const active = filter === "all" ? systems : [filter];
+  return active.map(sys => ({
+    label: systemLabels[sys],
+    data: metals.map(m => {
+      const row = metalData.find(d => d.metal===m && d.system===sys);
+      return row ? row.val : 0;
+    }),
+    backgroundColor: systemColors[sys],
+    borderColor: '#1a2233',
+    borderWidth: 1
+  }));
+}
+
+const metalChart = new Chart(document.getElementById('metalChart'), {
+  type: 'bar',
+  data: { labels: metals, datasets: buildMetalDatasets("all") },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    animation:{ duration: 1200, easing:'easeOutQuart' },
+    plugins:{ legend:{position:'top'}, tooltip:{callbacks:{label: c => `${c.dataset.label}: ${c.raw} mg/g`}} },
+    scales:{ y:{ title:{display:true, text:'Adsorption Capacity (mg/g)'}, beginAtZero:true } }
+  }
+});
+
+document.querySelectorAll('.toggle').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.toggle').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    metalChart.data.datasets = buildMetalDatasets(btn.dataset.system);
+    metalChart.update();
+  });
+});
+
+// ---------- Scatter: Actual vs Predicted (LOOCV) ----------
+const rf = [
+  {a:493, p:251.4},{a:248, p:205.8},{a:177, p:211.5},{a:130, p:89.0},
+  {a:276, p:191.5},{a:94, p:147.7},{a:0, p:153.8},{a:0, p:78.4},
+  {a:300, p:299.3},{a:296, p:159.2},{a:228, p:160.5},{a:0, p:197.3}
+];
+const maxVal = 520;
+const scatterChart = new Chart(document.getElementById('scatterChart'), {
+  type:'scatter',
+  data:{
+    datasets:[
+      {
+        label:'Random Forest predictions',
+        data: rf.map(d=>({x:d.a, y:d.p})),
+        backgroundColor: inkColors.accent,
+        pointRadius:7
+      },
+      {
+        label:'Perfect prediction line',
+        data:[{x:0,y:0},{x:maxVal,y:maxVal}],
+        type:'line',
+        borderColor:'#1a2233',
+        borderDash:[6,4],
+        pointRadius:0,
+        borderWidth:1.5
+      }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    animation:{ duration: 1400, easing:'easeOutElastic' },
+    plugins:{ tooltip:{callbacks:{label:c=> c.dataset.label.includes('line') ? null : `Actual ${c.raw.x} / Predicted ${c.raw.y.toFixed(1)} mg/g`}} },
+    scales:{
+      x:{ title:{display:true, text:'Actual (mg/g)'}, min:0, max:maxVal },
+      y:{ title:{display:true, text:'Predicted (mg/g)'}, min:0, max:maxVal }
+    }
+  }
+});
+
+// ---------- Feature importance ----------
+const importance = [
+  {f:'Ionic Radius', v:0.383},
+  {f:'Electronegativity', v:0.198},
+  {f:'Mixed (low dosage)', v:0.191},
+  {f:'Initial Concentration', v:0.110},
+  {f:'Single-ion system', v:0.070},
+  {f:'Dosage', v:0.027},
+  {f:'Mixed (high dosage)', v:0.021},
+].sort((a,b)=>a.v-b.v);
+
+new Chart(document.getElementById('importanceChart'), {
+  type:'bar',
+  data:{
+    labels: importance.map(d=>d.f),
+    datasets:[{
+      label:'Feature importance',
+      data: importance.map(d=>d.v),
+      backgroundColor: inkColors.accent,
+    }]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true, maintainAspectRatio:false,
+    animation:{ duration: 1200, delay: (ctx)=> ctx.dataIndex*120 },
+    plugins:{ legend:{display:false} },
+    scales:{ x:{ title:{display:true, text:'Importance'}, beginAtZero:true, max:0.45 } }
+  }
+});
+
+// ---------- Zeolite type comparison ----------
+const zeoliteData = [
+  {t:'Natural\n(normal)', v:28.571, c: inkColors.accent3},
+  {t:'Synthetic\n(normal)', v:33.333, c: inkColors.accent},
+  {t:'Natural\n(nano)', v:26.315, c: inkColors.accent3},
+  {t:'Synthetic\n(nano)', v:50.0, c: inkColors.accent},
+];
+new Chart(document.getElementById('zeoliteChart'), {
+  type:'bar',
+  data:{
+    labels: zeoliteData.map(d=>d.t),
+    datasets:[{
+      label:'Langmuir Qsat (mg/g)',
+      data: zeoliteData.map(d=>d.v),
+      backgroundColor: zeoliteData.map(d=>d.c),
+      borderColor:'#1a2233', borderWidth:1
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    animation:{ duration: 1100, easing:'easeOutBack' },
+    plugins:{ legend:{display:false} },
+    scales:{ y:{ title:{display:true, text:'Max Adsorption Capacity (mg/g)'}, beginAtZero:true } }
+  }
+});
+</script>
+</body>
+</html>
